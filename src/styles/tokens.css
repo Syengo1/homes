@@ -1,0 +1,104 @@
+/* src/styles/tokens.css */
+:root {
+  /* Core Surfaces & Ink — Gallery Alabaster + Obsidian */
+  --background: oklch(0.99 0.002 90);
+  --foreground: oklch(0.14 0 0);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.14 0 0);
+
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.14 0 0);
+
+  /* Brand Actions */
+  --primary: oklch(0.14 0 0);
+  --primary-foreground: oklch(0.99 0.002 90);
+
+  --secondary: oklch(0.955 0.003 90);
+  --secondary-foreground: oklch(0.18 0 0);
+
+  /* Quiet Editorial Surfaces & Captions (WCAG AA+ contrast on alabaster) */
+  --muted: oklch(0.945 0.004 90);
+  --muted-foreground: oklch(0.45 0.004 90);
+
+  --accent: oklch(0.925 0.005 85);
+  --accent-foreground: oklch(0.14 0 0);
+
+  /* Semantic Status (Muted to preserve luxury restraint) */
+  --destructive: oklch(0.52 0.17 24);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  /* Architectural Hairline Borders & Focus Rings */
+  --border: oklch(0.88 0.004 90);
+  --input: oklch(0.85 0.004 90);
+  --ring: oklch(0.22 0 0);
+
+  /* Sharp, architectural radii matching the crest hairlines */
+  --radius: 0.25rem;
+
+  /* Cinema / Media Stage Tokens (Consistent across light & dark) */
+  --media-stage: oklch(0.09 0 0);
+  --media-foreground: oklch(0.98 0.002 90);
+  --media-muted: oklch(0.78 0.004 90);
+
+  /* Editorial Navigation Glass & Custom Cursor Tokens */
+  --nav-glass: oklch(0.99 0.002 90 / 78%);
+  --nav-glass-media: oklch(0.98 0.002 90 / 10%);
+  --cursor-link: oklch(0.98 0.002 90 / 24%);
+  --cursor-pill: oklch(0.12 0 0);
+  --cursor-pill-foreground: oklch(0.98 0.002 90);
+
+  /* Fluid Editorial Scale (Synced to clientWidth by ViewportScaleProvider) */
+  --ph-page-w: 100vw;
+  --ph-phone: 0;
+  --ph-p1-size: clamp(18px, calc(var(--ph-page-w, 100vw) * 0.0175), 32px);
+  --ph-p1-lh: 1.25em;
+  --ph-p1-ls: -0.015em;
+}
+
+.dark {
+  --background: oklch(0.11 0 0);
+  --foreground: oklch(0.97 0.002 90);
+
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.97 0.002 90);
+
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.97 0.002 90);
+
+  --primary: oklch(0.97 0.002 90);
+  --primary-foreground: oklch(0.11 0 0);
+
+  --secondary: oklch(0.19 0 0);
+  --secondary-foreground: oklch(0.96 0.002 90);
+
+  --muted: oklch(0.185 0 0);
+  --muted-foreground: oklch(0.68 0.004 90);
+
+  --accent: oklch(0.23 0.003 85);
+  --accent-foreground: oklch(0.97 0.002 90);
+
+  --destructive: oklch(0.62 0.18 24);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.85 0 0);
+
+  --media-stage: oklch(0.09 0 0);
+  --media-foreground: oklch(0.98 0.002 90);
+  --media-muted: oklch(0.78 0.004 90);
+
+  --nav-glass: oklch(0.14 0 0 / 76%);
+  --nav-glass-media: oklch(0.98 0.002 90 / 10%);
+  --cursor-link: oklch(0.98 0.002 90 / 24%);
+  --cursor-pill: oklch(0.97 0.002 90);
+  --cursor-pill-foreground: oklch(0.11 0 0);
+}
+
+@media (max-width: 809.98px) {
+  :root {
+    --ph-phone: 1;
+    --ph-p1-size: 20px;
+  }
+}
