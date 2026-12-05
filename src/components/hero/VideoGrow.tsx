@@ -10,6 +10,7 @@ import {
   useTransform,
 } from "motion/react";
 import { EASINGS, HERO_TIMING } from "@/lib/motion";
+import { useTabVisible } from "@/hooks/use-tab-visibility";
 
 export interface VideoGrowProps {
   videoUrl?: string | null;
@@ -39,10 +40,14 @@ export function VideoGrow({
   const isVisibleRef = useRef(true);
 
   const reducedMotion = useReducedMotion();
+  const isTabVisible = useTabVisible();
+  const isTabVisibleRef = useRef(isTabVisible);
+
   const timing = isMobile ? HERO_TIMING.mobile : HERO_TIMING.desktop;
+  const clampedStartOpacity = Math.max(0, Math.min(1, startOpacity / 100));
 
   const progress = useMotionValue(0);
-  const opacity = useMotionValue(startOpacity / 100);
+  const opacity = useMotionValue(clampedStartOpacity);
   const imageScale = useTransform(progress, [0, 1], [1.08, 1]);
 
   const maxInset = Math.max(0, Math.min(50, (100 - startScale) / 2));
@@ -77,6 +82,24 @@ export function VideoGrow({
     return () => ro.disconnect();
   }, []);
 
+  // Pause ambient video whenever the browser tab is hidden; resume when visible & in view
+  useEffect(() => {
+    isTabVisibleRef.current = isTabVisible;
+    const video = videoRef.current;
+    if (!video || !videoUrl) return;
+
+    if (
+      !reducedMotion &&
+      isTabVisible &&
+      isVisibleRef.current &&
+      canPlayRef.current
+    ) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [isTabVisible, reducedMotion, videoUrl]);
+
   // Auto-pause ambient video when scrolled out of viewport
   useEffect(() => {
     const el = containerRef.current;
@@ -85,7 +108,12 @@ export function VideoGrow({
 
     const io = new IntersectionObserver(([entry]) => {
       isVisibleRef.current = entry.isIntersecting;
-      if (entry.isIntersecting && canPlayRef.current) {
+      if (
+        !reducedMotion &&
+        entry.isIntersecting &&
+        canPlayRef.current &&
+        isTabVisibleRef.current
+      ) {
         video.play().catch(() => {});
       } else {
         video.pause();
@@ -94,7 +122,7 @@ export function VideoGrow({
 
     io.observe(el);
     return () => io.disconnect();
-  }, [videoUrl]);
+  }, [reducedMotion, videoUrl]);
 
   // Run synchronized clip-path expansion, opacity fade, and optional early video start
   useEffect(() => {
@@ -107,7 +135,7 @@ export function VideoGrow({
     }
 
     progress.set(0);
-    opacity.set(startOpacity / 100);
+    opacity.set(clampedStartOpacity);
     canPlayRef.current = false;
 
     const video = videoRef.current;
@@ -148,7 +176,7 @@ export function VideoGrow({
         } catch {
           // Ignore seek errors before metadata loads
         }
-        if (isVisibleRef.current) {
+        if (isVisibleRef.current && isTabVisibleRef.current) {
           vid.play().catch(() => {});
         }
       }, playStartMs);
@@ -164,7 +192,7 @@ export function VideoGrow({
     reducedMotion,
     progress,
     opacity,
-    startOpacity,
+    clampedStartOpacity,
     timing.videoRevealDelay,
     timing.videoRevealDuration,
     timing.videoFadeDuration,

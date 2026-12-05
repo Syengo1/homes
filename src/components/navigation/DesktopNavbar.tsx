@@ -12,10 +12,11 @@ import { BrandLogo } from "./BrandLogo";
 import { RollingLabel } from "./RollingLabel";
 import { ActionButton } from "./ActionButton";
 
-interface DesktopNavbarProps {
+export interface DesktopNavbarProps {
   showLogo: boolean;
   onMedia: boolean;
-  animateEntrance: boolean;
+  navReady: boolean;
+  delayEntrance: boolean;
   tiktokUrl: string;
   tiktokHandle: string;
 }
@@ -58,7 +59,8 @@ function DesktopNavLink({
 export function DesktopNavbar({
   showLogo,
   onMedia,
-  animateEntrance,
+  navReady,
+  delayEntrance,
   tiktokUrl,
   tiktokHandle,
 }: DesktopNavbarProps) {
@@ -78,6 +80,7 @@ export function DesktopNavbar({
         initial={false}
         animate={{ opacity: showLogo ? 1 : 0 }}
         transition={{ duration: 0.45, ease: EASINGS.smoothInOut }}
+        aria-hidden={!showLogo}
         className="flex h-full flex-1 items-center justify-start"
         style={{
           paddingLeft: "max(48px, calc(var(--ph-page-w, 100vw) * 0.03))",
@@ -86,10 +89,11 @@ export function DesktopNavbar({
       >
         <Link
           href="/"
+          tabIndex={showLogo ? 0 : -1}
           aria-label="Purity Homes — Home"
           className={`inline-flex items-center no-underline transition-colors duration-500 ${inkClass}`}
         >
-          <BrandLogo />
+          <BrandLogo surface={onMedia ? "glass-media" : "glass"} />
         </Link>
       </motion.div>
 
@@ -102,14 +106,19 @@ export function DesktopNavbar({
         }}
       >
         <motion.div
-          initial={animateEntrance ? { opacity: 0.001, y: 10 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            type: "tween",
-            delay: animateEntrance ? HERO_TIMING.desktop.navPillDelay : 0,
-            duration: animateEntrance ? 0.9 : 0.25,
-            ease: EASINGS.softDecel,
-          }}
+          initial={delayEntrance ? { opacity: 0.001, y: 10 } : false}
+          animate={navReady ? { opacity: 1, y: 0 } : { opacity: 0.001, y: 10 }}
+          transition={
+            navReady
+              ? {
+                  type: "tween",
+                  delay: delayEntrance ? HERO_TIMING.desktop.navPillDelay : 0,
+                  duration: delayEntrance ? 0.9 : 0.25,
+                  ease: EASINGS.softDecel,
+                }
+              : { duration: 0 }
+          }
+          style={{ pointerEvents: navReady ? "auto" : "none" }}
           className={`flex flex-row items-center justify-center rounded-sm px-1.5 backdrop-blur-md transition-colors duration-500 ${pillClass}`}
         >
           {NAV_LINKS.map((item) => {
@@ -139,14 +148,19 @@ export function DesktopNavbar({
         </motion.div>
 
         <motion.div
-          initial={animateEntrance ? { opacity: 0.001, y: 10 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            type: "tween",
-            delay: animateEntrance ? HERO_TIMING.desktop.navCtaDelay : 0,
-            duration: animateEntrance ? 0.9 : 0.25,
-            ease: EASINGS.softDecel,
-          }}
+          initial={delayEntrance ? { opacity: 0.001, y: 10 } : false}
+          animate={navReady ? { opacity: 1, y: 0 } : { opacity: 0.001, y: 10 }}
+          transition={
+            navReady
+              ? {
+                  type: "tween",
+                  delay: delayEntrance ? HERO_TIMING.desktop.navCtaDelay : 0,
+                  duration: delayEntrance ? 0.9 : 0.25,
+                  ease: EASINGS.softDecel,
+                }
+              : { duration: 0 }
+          }
+          style={{ pointerEvents: navReady ? "auto" : "none" }}
           className="flex items-center gap-2"
         >
           <div className="rounded-sm bg-background/85 backdrop-blur-md">

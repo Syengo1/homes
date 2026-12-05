@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { NAV_LINKS } from "@/lib/constants";
@@ -10,10 +11,11 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { BrandLogo } from "./BrandLogo";
 import { RollingLabel } from "./RollingLabel";
 
-interface MobileNavbarProps {
+export interface MobileNavbarProps {
   showLogo: boolean;
   onMedia: boolean;
-  animateEntrance: boolean;
+  navReady: boolean;
+  delayEntrance: boolean;
   tiktokUrl: string;
   tiktokHandle: string;
 }
@@ -26,11 +28,15 @@ const MOBILE_ITEMS = [
 export function MobileNavbar({
   showLogo,
   onMedia,
-  animateEntrance,
+  navReady,
+  delayEntrance,
   tiktokUrl,
   tiktokHandle,
 }: MobileNavbarProps) {
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  // Tying open state to the current pathname auto-closes the drawer on Back/Forward navigation
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
 
   const inkClass = open
     ? "text-foreground"
@@ -41,6 +47,7 @@ export function MobileNavbar({
     onMedia && !open
       ? "bg-nav-glass-media border border-media-foreground/20 text-media-foreground"
       : "bg-nav-glass border border-border text-foreground";
+  const logoVisible = showLogo || open;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -56,7 +63,7 @@ export function MobileNavbar({
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && open) {
-        setOpen(false);
+        setOpenPath(null);
       }
     };
 
@@ -76,31 +83,41 @@ export function MobileNavbar({
       {/* Top-left Mobile Brand Lockup */}
       <motion.div
         initial={false}
-        animate={{ opacity: showLogo || open ? 1 : 0 }}
+        animate={{ opacity: logoVisible ? 1 : 0 }}
         transition={{ duration: 0.45, ease: EASINGS.smoothInOut }}
-        className="absolute top-4 left-4 z-20"
-        style={{ pointerEvents: showLogo || open ? "auto" : "none" }}
+        aria-hidden={!logoVisible}
+        className="absolute top-3.5 left-4 z-20"
+        style={{ pointerEvents: logoVisible ? "auto" : "none" }}
       >
         <Link
           href="/"
+          tabIndex={logoVisible ? 0 : -1}
           aria-label="Purity Homes — Home"
-          onClick={() => setOpen(false)}
+          onClick={() => setOpenPath(null)}
           className={`block no-underline transition-colors duration-500 ${inkClass}`}
         >
-          <BrandLogo compact />
+          <BrandLogo
+            compact
+            surface={onMedia && !open ? "glass-media" : "glass"}
+          />
         </Link>
       </motion.div>
 
       {/* Top-right Theme Toggle + Menu <-> Close Pill */}
       <motion.div
-        initial={animateEntrance ? { opacity: 0.001, y: 10 } : false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          type: "tween",
-          delay: animateEntrance ? HERO_TIMING.mobile.navPillDelay : 0,
-          duration: animateEntrance ? 0.9 : 0.25,
-          ease: EASINGS.softDecel,
-        }}
+        initial={delayEntrance ? { opacity: 0.001, y: 10 } : false}
+        animate={navReady ? { opacity: 1, y: 0 } : { opacity: 0.001, y: 10 }}
+        transition={
+          navReady
+            ? {
+                type: "tween",
+                delay: delayEntrance ? HERO_TIMING.mobile.navPillDelay : 0,
+                duration: delayEntrance ? 0.9 : 0.25,
+                ease: EASINGS.softDecel,
+              }
+            : { duration: 0 }
+        }
+        style={{ pointerEvents: navReady ? "auto" : "none" }}
         className="absolute top-3.5 right-4 z-20 flex items-center gap-2"
       >
         <div className="rounded-sm bg-background/85 backdrop-blur-md">
@@ -110,7 +127,9 @@ export function MobileNavbar({
           type="button"
           aria-expanded={open}
           aria-controls="ph-mobile-overlay"
-          onClick={() => setOpen((prev) => !prev)}
+          onClick={() =>
+            setOpenPath((prev) => (prev === pathname ? null : pathname))
+          }
           className={`flex h-9 items-center justify-center rounded-sm px-3.5 backdrop-blur-md transition-colors duration-500 ${buttonClass}`}
         >
           <RollingLabel
@@ -126,6 +145,7 @@ export function MobileNavbar({
       {/* Fullscreen Monochrome Menu Overlay */}
       <motion.div
         id="ph-mobile-overlay"
+        data-lenis-prevent=""
         aria-hidden={!open}
         initial={false}
         animate={{ opacity: open ? 1 : 0 }}
@@ -137,23 +157,37 @@ export function MobileNavbar({
         }}
       >
         <nav aria-label="Main" className="flex flex-col items-start gap-5">
-          {MOBILE_ITEMS.map((item, index) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              tabIndex={open ? 0 : -1}
-              onClick={() => setOpen(false)}
-              className="inline-flex text-foreground no-underline"
-            >
-              <RollingLabel
-                text={item.label}
-                show={open}
-                rollInDelay={index * 0.08}
-                className="font-display text-4xl font-normal tracking-tight"
-                style={{ lineHeight: "1.15em" }}
-              />
-            </Link>
-          ))}
+          {MOBILE_ITEMS.map((item, index) => {
+            const isActive =
+              !item.href.includes("#") &&
+              (pathname === item.href ||
+                pathname.startsWith(`${item.href}/`));
+
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                tabIndex={open ? 0 : -1}
+                onClick={() => setOpenPath(null)}
+                className={`inline-flex text-foreground no-underline transition-opacity ${
+                  isActive ? "opacity-100" : "opacity-80 hover:opacity-100"
+                }`}
+              >
+                <RollingLabel
+                  text={item.label}
+                  show={open}
+                  rollInDelay={index * 0.08}
+                  className={`font-display text-4xl font-normal tracking-tight ${
+                    isActive
+                      ? "underline decoration-foreground/40 underline-offset-8"
+                      : ""
+                  }`}
+                  style={{ lineHeight: "1.15em" }}
+                />
+              </Link>
+            );
+          })}
 
           <a
             href={tiktokUrl}
