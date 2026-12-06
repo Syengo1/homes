@@ -20,7 +20,6 @@ export default function purityImageLoader({
       url.searchParams.set("w", String(width));
       url.searchParams.set("q", String(quality ?? 80));
 
-      // Preserve exact crop ratio (e.g., 9:16 posters) when both w and h are set
       if (origW > 0 && origH > 0) {
         url.searchParams.set("h", String(Math.round((origH / origW) * width)));
       }
@@ -31,6 +30,8 @@ export default function purityImageLoader({
     }
   }
 
-  // Supabase Storage WebP uploads and local /public assets are served directly
-  return src;
+  // Supabase Storage WebP uploads and local /public assets are already pre-compressed;
+  // fragment keeps the HTTP cache key unified while satisfying Next.js width validation.
+  const base = src.split("#")[0];
+  return `${base}#w=${width}`;
 }

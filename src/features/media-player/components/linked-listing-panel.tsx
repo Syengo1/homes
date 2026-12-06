@@ -1,4 +1,3 @@
-// src/features/media-player/components/linked-listing-panel.tsx
 "use client";
 
 import Image from "next/image";
@@ -27,6 +26,8 @@ interface LinkedListingPanelProps {
   contact: ShowroomContactConfig;
   activeListingIndex: number;
   onSelectListingIndex: (index: number) => void;
+  /** Disables inner overflow wrapper when rendered inside the mobile bottom Sheet */
+  inSheet?: boolean;
 }
 
 const PANEL_EASE = [0.22, 1, 0.36, 1] as const;
@@ -36,9 +37,21 @@ export function LinkedListingPanel({
   contact,
   activeListingIndex,
   onSelectListingIndex,
+  inSheet = false,
 }: LinkedListingPanelProps) {
   const listings = reel.linkedListings;
   const activeListing = listings[activeListingIndex] ?? listings[0] ?? null;
+
+  const hasAnySpecs =
+    activeListing !== null &&
+    (activeListing.bedrooms !== null ||
+      activeListing.bathrooms !== null ||
+      activeListing.areaSqm !== null);
+
+  const visiblePhotos = activeListing ? activeListing.photos.slice(0, 4) : [];
+  const extraPhotoCount = activeListing
+    ? Math.max(0, activeListing.photos.length - visiblePhotos.length)
+    : 0;
 
   const handleShare = async () => {
     const shareUrl = window.location.href;
@@ -69,9 +82,18 @@ export function LinkedListingPanel({
   })();
 
   return (
-    <div className="flex h-full min-h-0 flex-col justify-between">
-      {/* Scrollable Residence Dossier Body */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
+    <div
+      className={cn(
+        "flex flex-col justify-between",
+        !inSheet && "h-full min-h-0"
+      )}
+    >
+      {/* Residence Dossier Body */}
+      <div
+        className={cn(
+          !inSheet && "min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1"
+        )}
+      >
         <AnimatePresence mode="wait">
           <motion.div
             key={`${reel.id}-${activeListing?.id ?? "editorial"}`}
@@ -138,55 +160,57 @@ export function LinkedListingPanel({
                   </p>
                 </div>
 
-                <Separator />
+                {hasAnySpecs && (
+                  <>
+                    <Separator />
+                    <div className="grid grid-cols-3 gap-4">
+                      {activeListing.bedrooms !== null && (
+                        <div className="space-y-1">
+                          <span className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
+                            <BedDouble className="size-3.5" strokeWidth={1.25} />
+                            Beds
+                          </span>
+                          <p className="text-base font-medium text-foreground">
+                            {activeListing.bedrooms}
+                          </p>
+                        </div>
+                      )}
 
-                {/* Key Architectural Specs */}
-                <div className="grid grid-cols-3 gap-4">
-                  {activeListing.bedrooms !== null && (
-                    <div className="space-y-1">
-                      <span className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
-                        <BedDouble className="size-3.5" strokeWidth={1.25} />
-                        Beds
-                      </span>
-                      <p className="text-base font-medium text-foreground">
-                        {activeListing.bedrooms}
-                      </p>
+                      {activeListing.bathrooms !== null && (
+                        <div className="space-y-1">
+                          <span className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
+                            <Bath className="size-3.5" strokeWidth={1.25} />
+                            Baths
+                          </span>
+                          <p className="text-base font-medium text-foreground">
+                            {activeListing.bathrooms}
+                          </p>
+                        </div>
+                      )}
+
+                      {activeListing.areaSqm !== null && (
+                        <div className="space-y-1">
+                          <span className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
+                            <Maximize2 className="size-3.5" strokeWidth={1.25} />
+                            Area
+                          </span>
+                          <p className="text-base font-medium text-foreground">
+                            {activeListing.areaSqm.toLocaleString()} m²
+                          </p>
+                        </div>
+                      )}
                     </div>
-                  )}
+                  </>
+                )}
 
-                  {activeListing.bathrooms !== null && (
-                    <div className="space-y-1">
-                      <span className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
-                        <Bath className="size-3.5" strokeWidth={1.25} />
-                        Baths
-                      </span>
-                      <p className="text-base font-medium text-foreground">
-                        {activeListing.bathrooms}
-                      </p>
-                    </div>
-                  )}
-
-                  {activeListing.areaSqm !== null && (
-                    <div className="space-y-1">
-                      <span className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
-                        <Maximize2 className="size-3.5" strokeWidth={1.25} />
-                        Area
-                      </span>
-                      <p className="text-base font-medium text-foreground">
-                        {activeListing.areaSqm.toLocaleString()} m²
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Linked Photo Strip */}
-                {activeListing.photos.length > 0 && (
+                {/* Linked Photo Strip (capped at 4 balanced frames) */}
+                {visiblePhotos.length > 0 && (
                   <div className="space-y-2.5">
                     <span className="block text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
                       Residence Gallery
                     </span>
                     <div className="grid grid-cols-4 gap-2">
-                      {activeListing.photos.map((photo) => (
+                      {visiblePhotos.map((photo, idx) => (
                         <Link
                           key={photo.id}
                           href={`/listings/${activeListing.slug}`}
@@ -200,13 +224,20 @@ export function LinkedListingPanel({
                             sizes="120px"
                             className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                           />
-                          {photo.isLinkedToCurrentReel && (
-                            <span
-                              title="Featured in this reel"
-                              className="absolute right-1 bottom-1 flex size-5 items-center justify-center rounded-full bg-media-stage/80 text-media-foreground backdrop-blur-sm"
-                            >
-                              <Film className="size-2.5" strokeWidth={1.5} />
+                          {idx === visiblePhotos.length - 1 &&
+                          extraPhotoCount > 0 ? (
+                            <span className="absolute inset-0 flex items-center justify-center bg-media-stage/60 text-[11px] font-medium tracking-[0.14em] text-media-foreground backdrop-blur-[1px]">
+                              +{extraPhotoCount}
                             </span>
+                          ) : (
+                            photo.isLinkedToCurrentReel && (
+                              <span
+                                title="Featured in this reel"
+                                className="absolute right-1 bottom-1 flex size-5 items-center justify-center rounded-full bg-media-stage/80 text-media-foreground backdrop-blur-sm"
+                              >
+                                <Film className="size-2.5" strokeWidth={1.5} />
+                              </span>
+                            )
                           )}
                         </Link>
                       ))}
