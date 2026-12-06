@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import {
   animate,
@@ -12,9 +12,42 @@ import {
 import { EASINGS, HERO_TIMING } from "@/lib/motion";
 import { useTabVisible } from "@/hooks/use-tab-visibility";
 
+interface NetworkInformationLike extends EventTarget {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+function getNetworkConnection(): NetworkInformationLike | undefined {
+  if (typeof navigator === "undefined") return undefined;
+  return (navigator as Navigator & { connection?: NetworkInformationLike })
+    .connection;
+}
+
+function subscribeConnection(callback: () => void) {
+  const conn = getNetworkConnection();
+  conn?.addEventListener("change", callback);
+  return () => conn?.removeEventListener("change", callback);
+}
+
+function getShouldStreamVideoSnapshot(): boolean {
+  const conn = getNetworkConnection();
+  if (!conn) return true;
+  if (conn.saveData) return false;
+  if (conn.effectiveType === "slow-2g" || conn.effectiveType === "2g") {
+    return false;
+  }
+  return true;
+}
+
+function getServerFalse(): boolean {
+  return false;
+}
+
 export interface VideoGrowProps {
-  videoUrl?: string | null;
+  webmUrl?: string | null;
+  mp4Url?: string | null;
   posterUrl: string;
+  fallbackPosterUrl?: string;
   description: string;
   isMobile: boolean;
   startScale?: number;
@@ -24,8 +57,10 @@ export interface VideoGrowProps {
 }
 
 export function VideoGrow({
-  videoUrl,
+  webmUrl,
+  mp4Url,
   posterUrl,
+  fallbackPosterUrl,
   description,
   isMobile,
   startScale = 0,
@@ -37,11 +72,32 @@ export function VideoGrow({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const dimsRef = useRef({ w: 0, h: 0 });
   const canPlayRef = useRef(false);
+  const hasRevealedRef = useRef(false);
   const isVisibleRef = useRef(true);
 
   const reducedMotion = useReducedMotion();
   const isTabVisible = useTabVisible();
   const isTabVisibleRef = useRef(isTabVisible);
+  const networkAllowsVideo = useSyncExternalStore(
+    subscribeConnection,
+    getShouldStreamVideoSnapshot,
+    getServerFalse
+  );
+
+  const hasVideoSource = Boolean(webmUrl || mp4Url);
+  const shouldRenderVideo =
+    hasVideoSource && networkAllowsVideo && !reducedMotion;
+  const sourceKey = [webmUrl ?? "", mp4Url ?? ""].join("|");
+
+  // Derived states avoid synchronous setState inside effects
+  const [readySourceKey, setReadySourceKey] = useState<string | null>(null);
+  const [failedPosterUrl, setFailedPosterUrl] = useState<string | null>(null);
+
+  const isVideoReady = shouldRenderVideo && readySourceKey === sourceKey;
+  const activePosterUrl =
+    failedPosterUrl === posterUrl && fallbackPosterUrl
+      ? fallbackPosterUrl
+      : posterUrl;
 
   const timing = isMobile ? HERO_TIMING.mobile : HERO_TIMING.desktop;
   const clampedStartOpacity = Math.max(0, Math.min(1, startOpacity / 100));
@@ -82,34 +138,28 @@ export function VideoGrow({
     return () => ro.disconnect();
   }, []);
 
-  // Pause ambient video whenever the browser tab is hidden; resume when visible & in view
+  // Pause ambient video when browser tab hides; resume when visible & in viewport
   useEffect(() => {
     isTabVisibleRef.current = isTabVisible;
     const video = videoRef.current;
-    if (!video || !videoUrl) return;
+    if (!video || !shouldRenderVideo) return;
 
-    if (
-      !reducedMotion &&
-      isTabVisible &&
-      isVisibleRef.current &&
-      canPlayRef.current
-    ) {
+    if (isTabVisible && isVisibleRef.current && canPlayRef.current) {
       video.play().catch(() => {});
     } else {
       video.pause();
     }
-  }, [isTabVisible, reducedMotion, videoUrl]);
+  }, [isTabVisible, shouldRenderVideo]);
 
   // Auto-pause ambient video when scrolled out of viewport
   useEffect(() => {
     const el = containerRef.current;
     const video = videoRef.current;
-    if (!el || !video || !videoUrl) return;
+    if (!el || !video || !shouldRenderVideo) return;
 
     const io = new IntersectionObserver(([entry]) => {
       isVisibleRef.current = entry.isIntersecting;
       if (
-        !reducedMotion &&
         entry.isIntersecting &&
         canPlayRef.current &&
         isTabVisibleRef.current
@@ -122,15 +172,23 @@ export function VideoGrow({
 
     io.observe(el);
     return () => io.disconnect();
-  }, [reducedMotion, videoUrl]);
+  }, [shouldRenderVideo, sourceKey]);
 
-  // Run synchronized clip-path expansion, opacity fade, and optional early video start
+  // Run one-time circular clip-path reveal & early playback schedule
   useEffect(() => {
     if (reducedMotion) {
+      hasRevealedRef.current = true;
+      canPlayRef.current = false;
       progress.set(1);
       opacity.set(1);
-      canPlayRef.current = false;
       videoRef.current?.pause();
+      return;
+    }
+
+    // If reveal already finished and user resized across 810px, keep canvas open
+    if (hasRevealedRef.current) {
+      progress.set(1);
+      opacity.set(1);
       return;
     }
 
@@ -153,6 +211,9 @@ export function VideoGrow({
       duration: timing.videoRevealDuration,
       delay: timing.videoRevealDelay,
       ease: EASINGS.heroDramatic,
+      onComplete: () => {
+        hasRevealedRef.current = true;
+      },
     });
 
     const fadeControls = animate(opacity, 1, {
@@ -162,33 +223,29 @@ export function VideoGrow({
       ease: EASINGS.videoFade,
     });
 
-    let playTimer: number | undefined;
-    if (videoUrl) {
-      const playStartMs =
-        Math.max(0, timing.videoRevealDelay - timing.videoPlayEarly) * 1000;
+    const playStartMs =
+      Math.max(0, timing.videoRevealDelay - timing.videoPlayEarly) * 1000;
 
-      playTimer = window.setTimeout(() => {
-        canPlayRef.current = true;
-        const vid = videoRef.current;
-        if (!vid) return;
-        try {
-          vid.currentTime = 0;
-        } catch {
-          // Ignore seek errors before metadata loads
-        }
-        if (isVisibleRef.current && isTabVisibleRef.current) {
-          vid.play().catch(() => {});
-        }
-      }, playStartMs);
-    }
+    const playTimer = window.setTimeout(() => {
+      canPlayRef.current = true;
+      const vid = videoRef.current;
+      if (!vid) return;
+      try {
+        vid.currentTime = 0;
+      } catch {
+        // Ignore seek errors before metadata loads
+      }
+      if (isVisibleRef.current && isTabVisibleRef.current) {
+        vid.play().catch(() => {});
+      }
+    }, playStartMs);
 
     return () => {
       clipControls.stop();
       fadeControls.stop();
-      if (playTimer !== undefined) window.clearTimeout(playTimer);
+      window.clearTimeout(playTimer);
     };
   }, [
-    isMobile,
     reducedMotion,
     progress,
     opacity,
@@ -197,8 +254,17 @@ export function VideoGrow({
     timing.videoRevealDuration,
     timing.videoFadeDuration,
     timing.videoPlayEarly,
-    videoUrl,
   ]);
+
+  // Seamless playback resume when swapping desktop <-> mobile <video> after intro
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !shouldRenderVideo) return;
+
+    if (canPlayRef.current && isVisibleRef.current && isTabVisibleRef.current) {
+      video.play().catch(() => {});
+    }
+  }, [shouldRenderVideo, sourceKey]);
 
   return (
     <div
@@ -219,36 +285,46 @@ export function VideoGrow({
           isolation: "isolate",
         }}
       >
+        {/* Frame-0 Poster Layer (stays visible until first video frame actually plays) */}
         <motion.div
-          style={{ scale: reducedMotion ? 1 : imageScale }}
+          style={{ scale: reducedMotion || isVideoReady ? 1 : imageScale }}
           className="absolute inset-0"
         >
           <Image
-            src={posterUrl}
+            src={activePosterUrl}
             alt=""
             aria-hidden="true"
             fill
             loading="eager"
+            onError={() => setFailedPosterUrl(posterUrl)}
             sizes="100vw"
             className="object-cover"
           />
         </motion.div>
 
-        {videoUrl && (
+        {/* Dual-Codec Ambient Video Layer (crossfades cleanly once decoding starts) */}
+        {shouldRenderVideo && (
           <video
             ref={videoRef}
-            key={videoUrl}
-            src={videoUrl}
+            key={sourceKey}
             aria-hidden="true"
             muted
             loop={loop}
             playsInline
             preload="auto"
-            className="absolute -top-0.5 -left-0.5 block h-[calc(100%+4px)] w-[calc(100%+4px)] max-w-none object-cover"
-          />
+            disablePictureInPicture
+            disableRemotePlayback
+            onPlaying={() => setReadySourceKey(sourceKey)}
+            className={`absolute -top-0.5 -left-0.5 block h-[calc(100%+4px)] w-[calc(100%+4px)] max-w-none object-cover transition-opacity duration-500 ${
+              isVideoReady ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            {webmUrl && <source src={webmUrl} type="video/webm" />}
+            {mp4Url && <source src={mp4Url} type="video/mp4" />}
+          </video>
         )}
 
-        {/* Semantic monochrome vignette for crisp wordmark contrast over any residence photo */}
+        {/* Semantic monochrome vignette for crisp wordmark contrast */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-media-stage/55 via-media-stage/25 to-media-stage/75"

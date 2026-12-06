@@ -10,13 +10,31 @@ export const NAV_LINKS = [
   { label: "Advisory", href: "/#advisory" },
 ] as const;
 
+export interface HeroMediaVariant {
+  webmUrl: string | null;
+  mp4Url: string | null;
+  posterUrl: string | null;
+}
+
+const supabaseBaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(
+  /\/+$/,
+  ""
+);
+const HERO_ASSET_BASE = supabaseBaseUrl
+  ? `${supabaseBaseUrl}/storage/v1/object/public/social-media/hero`
+  : "/hero";
+
 export const HERO_MEDIA = {
-  /**
-   * Optional ambient hero video clips (e.g. "/hero/purity-desktop.mp4").
-   * When null, VideoGrow reveals the flagship architectural cover photograph cleanly.
-   */
-  desktopVideoUrl: null as string | null,
-  mobileVideoUrl: null as string | null,
+  desktop: {
+    webmUrl: `${HERO_ASSET_BASE}/hero-desktop.webm`,
+    mp4Url: `${HERO_ASSET_BASE}/hero-desktop.mp4`,
+    posterUrl: `${HERO_ASSET_BASE}/hero-desktop-poster.webp`,
+  } satisfies HeroMediaVariant,
+  mobile: {
+    webmUrl: `${HERO_ASSET_BASE}/hero-mobile.webm`,
+    mp4Url: `${HERO_ASSET_BASE}/hero-mobile.mp4`,
+    posterUrl: `${HERO_ASSET_BASE}/hero-mobile-poster.webp`,
+  } satisfies HeroMediaVariant,
   fallbackPosterUrl:
     "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=85",
   description:

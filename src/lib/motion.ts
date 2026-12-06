@@ -62,4 +62,4 @@ export const HERO_TIMING = {
   },
 } as const;
 
-export const LENIS_DURATION = 1.4;
+export const LENIS_DURATION = 1.5;

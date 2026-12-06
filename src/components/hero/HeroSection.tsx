@@ -1,19 +1,23 @@
-// src/components/hero/HeroSection.tsx
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { BREAKPOINTS, HERO_MEDIA } from "@/lib/constants";
+import {
+  BREAKPOINTS,
+  HERO_MEDIA,
+  type HeroMediaVariant,
+} from "@/lib/constants";
 import { HERO_TIMING } from "@/lib/motion";
 import { useTabVisible } from "@/hooks/use-tab-visibility";
 import { VideoGrow } from "./VideoGrow";
 import { HeroWordmarkStage } from "./HeroWordmarkStage";
 
 export interface HeroSectionProps {
+  /** Fallback architectural poster if the frame-0 WebP poster is unavailable */
   posterUrl?: string;
-  desktopVideoUrl?: string | null;
-  mobileVideoUrl?: string | null;
+  desktopMedia?: HeroMediaVariant;
+  mobileMedia?: HeroMediaVariant;
   /** If true, replays the hero reveal every time the user leaves and returns to the tab */
   replayOnRevisit?: boolean;
 }
@@ -34,8 +38,8 @@ function getServerFalse() {
 
 export function HeroSection({
   posterUrl = HERO_MEDIA.fallbackPosterUrl,
-  desktopVideoUrl = HERO_MEDIA.desktopVideoUrl,
-  mobileVideoUrl = HERO_MEDIA.mobileVideoUrl,
+  desktopMedia = HERO_MEDIA.desktop,
+  mobileMedia = HERO_MEDIA.mobile,
   replayOnRevisit = false,
 }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -113,7 +117,8 @@ export function HeroSection({
   const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.25]);
   const textParallaxY = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
 
-  const activeVideo = isMobile ? mobileVideoUrl : desktopVideoUrl;
+  const activeMedia = isMobile ? mobileMedia : desktopMedia;
+  const resolvedPoster = activeMedia.posterUrl ?? posterUrl;
 
   return (
     <motion.section
@@ -127,11 +132,14 @@ export function HeroSection({
         willChange: "transform, opacity",
       }}
     >
-      {/* Preload cover image silently while waiting in a background tab so reveal is instant */}
+      {/* Preload exact frame-0 poster silently while waiting in a background tab */}
       {!shouldPlayIntro && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0"
+        >
           <Image
-            src={posterUrl}
+            src={resolvedPoster}
             alt=""
             fill
             loading="eager"
@@ -146,8 +154,10 @@ export function HeroSection({
           {/* Background Circular-Reveal Architectural Canvas */}
           <div className="absolute inset-0 h-full w-full">
             <VideoGrow
-              videoUrl={activeVideo}
-              posterUrl={posterUrl}
+              webmUrl={activeMedia.webmUrl}
+              mp4Url={activeMedia.mp4Url}
+              posterUrl={resolvedPoster}
+              fallbackPosterUrl={posterUrl}
               description={HERO_MEDIA.description}
               isMobile={isMobile}
               startScale={0}
