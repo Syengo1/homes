@@ -92,7 +92,7 @@ export function MobileNavbar({
         <Link
           href="/"
           tabIndex={logoVisible ? 0 : -1}
-          aria-label="Purity Homes — Home"
+          aria-label="Mak mansa — Home"
           onClick={() => setOpenPath(null)}
           className={`block no-underline transition-colors duration-500 ${inkClass}`}
         >

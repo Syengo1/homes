@@ -87,7 +87,7 @@ export default async function HomePage() {
   const whatsappDigits = settingsRes.data?.whatsapp_number?.replace(/[^\d]/g, "");
   const whatsappHref = whatsappDigits
     ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
-        "Hello Purity Homes, I would like to arrange a private real estate consultation."
+        "Hello Mak mansa, I would like to arrange a private real estate consultation."
       )}`
     : null;
 
@@ -110,13 +110,13 @@ export default async function HomePage() {
         className="relative flex w-full flex-1 flex-col"
       >
         <h1 className="sr-only">
-          Purity Homes — Luxury Living, Signature Residences & Private Video Tours
+          Mak mansa — Luxury Living, Signature Residences & Private Video Tours
         </h1>
 
         {/* 100dvh 3-Stage Editorial Hero Choreography */}
         <HeroSection posterUrl={heroPoster} />
 
-        {/* Scroll trigger: reveals top-left Purity Homes lockup in Navbar */}
+        {/* Scroll trigger: reveals top-left Mak mansa lockup in Navbar */}
         <div
           id="logotrigger"
           className="h-px w-full bg-media-stage"
@@ -318,7 +318,7 @@ export default async function HomePage() {
           )}
         </section>
 
-        {/* Creator Cinema Spotlight (@_purityhomes Walkthroughs) */}
+        {/* Creator Cinema Spotlight (@makmansa Walkthroughs) */}
         {featuredReels.length > 0 && (
           <section className="w-full border-y border-border bg-muted/35 py-20 lg:py-28">
             <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
@@ -472,7 +472,7 @@ export default async function HomePage() {
             </Link>
             <p className="text-xs text-muted-foreground">
               © {new Date().getFullYear()}{" "}
-              {settingsRes.data?.brand_name ?? "Purity Homes"}. Curated Luxury
+              {settingsRes.data?.brand_name ?? "Mak mansa"}. Curated Luxury
               Real Estate.
             </p>
           </div>

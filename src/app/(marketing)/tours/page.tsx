@@ -7,7 +7,7 @@ import { ReelsShowroom } from "@/features/media-player/components/reels-showroom
 export const metadata: Metadata = {
   title: "Video Tours",
   description:
-    "Watch curated luxury residence walkthroughs from Purity Homes and jump directly to each featured property listing.",
+    "Watch curated luxury residence walkthroughs from Mak mansa and jump directly to each featured property listing.",
 };
 
 export const revalidate = 60;

@@ -456,7 +456,7 @@ export function ReelsShowroom({ reels, contact }: ReelsShowroomProps) {
           Private Video Tours Arriving Soon
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Explore our curated residences or watch Purity Homes walkthroughs
+          Explore our curated residences or watch Mak mansa walkthroughs
           directly on TikTok.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -516,7 +516,7 @@ export function ReelsShowroom({ reels, contact }: ReelsShowroomProps) {
       >
         <div>
           <p className="text-[10px] font-medium tracking-[0.26em] text-muted-foreground uppercase">
-            Purity Homes Cinema
+            Mak mansa Cinema
           </p>
           <h1 className="mt-0.5 hidden font-display text-2xl text-foreground sm:block lg:text-3xl">
             Curated Video Walkthroughs

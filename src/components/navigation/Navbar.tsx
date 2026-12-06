@@ -40,8 +40,8 @@ function getServerFalse() {
 }
 
 export function Navbar({
-  tiktokUrl = "https://www.tiktok.com/@_purityhomes?lang=en",
-  tiktokHandle = "@_purityhomes",
+  tiktokUrl = "https://www.tiktok.com/@makmansa?lang=en",
+  tiktokHandle = "@makmansa",
 }: NavbarProps) {
   const pathname = usePathname();
   const reducedMotion = useReducedMotion();

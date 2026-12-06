@@ -156,8 +156,8 @@ export async function getShowroomData(): Promise<{
     contact: {
       whatsappNumber: settingsRes.data?.whatsapp_number ?? null,
       tiktokProfileUrl:
-        tiktokEntry?.url ?? "https://www.tiktok.com/@_purityhomes?lang=en",
-      tiktokHandle: tiktokEntry?.handle ?? "@_purityhomes",
+        tiktokEntry?.url ?? "https://www.tiktok.com/@makmansa?lang=en",
+      tiktokHandle: tiktokEntry?.handle ?? "@makmansa",
     },
   };
 }

@@ -26,8 +26,8 @@ export default async function MarketingLayout({
     : [];
   const tiktok = links.find((l) => l.platform === "tiktok");
   const tiktokUrl =
-    tiktok?.url ?? "https://www.tiktok.com/@_purityhomes?lang=en";
-  const tiktokHandle = tiktok?.handle ?? "@_purityhomes";
+    tiktok?.url ?? "https://www.tiktok.com/@makmansa?lang=en";
+  const tiktokHandle = tiktok?.handle ?? "@makmansa";
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -45,7 +45,7 @@ export default async function MarketingLayout({
             <BrandLogo />
           </Link>
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Purity Homes. Curated Luxury Real Estate.
+            © {new Date().getFullYear()} Mak mansa. Curated Luxury Real Estate.
           </p>
         </div>
       </footer>

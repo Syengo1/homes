@@ -3,7 +3,7 @@ export type CubicBezier = readonly [number, number, number, number];
 export const EASINGS = {
   /** Stage 2 & Stage 3 FLIP wordmark glide + VideoGrow circular clip expansion */
   heroDramatic: [0.8, 0, 0, 1] as CubicBezier,
-  /** Per-character PURITY/HOMES enter, RollingLabel, ActionButton arrows, Mobile overlay */
+  /** Per-character MAK/MANSA enter, RollingLabel, ActionButton arrows, Mobile overlay */
   editorialOut: [0.52, 0, 0, 1] as CubicBezier,
   /** Mirrored reverse easing for rolling menu labels out */
   editorialOutReverse: [1, 0, 0.48, 1] as CubicBezier,

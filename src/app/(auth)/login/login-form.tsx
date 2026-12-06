@@ -81,7 +81,7 @@ export function LoginForm({ nextPath, initialNotice }: LoginFormProps) {
     <div className="w-full max-w-md">
       <div className="mb-8 text-center">
         <p className="text-[10px] font-medium tracking-[0.28em] text-muted-foreground uppercase">
-          Purity Homes
+          Mak mansa
         </p>
         <div className="mx-auto my-3 flex items-center justify-center gap-3">
           <span className="h-px w-8 bg-border" />
@@ -147,7 +147,7 @@ export function LoginForm({ nextPath, initialNotice }: LoginFormProps) {
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
-                  placeholder="purity@purityhomes.com"
+                  placeholder="mak@makmansa.com"
                   disabled={isLoggingIn || cooldown > 0}
                   className="h-11 rounded-sm"
                 />
@@ -269,7 +269,7 @@ export function LoginForm({ nextPath, initialNotice }: LoginFormProps) {
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="purity@purityhomes.com"
+                  placeholder="mak@makmansa.com"
                   disabled={isResetting}
                   className="h-11 rounded-sm"
                 />

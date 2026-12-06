@@ -8,7 +8,7 @@ import { ListingsCatalog } from "@/features/listings/components/listings-catalog
 export const metadata: Metadata = {
   title: "Signature Residences",
   description:
-    "Explore curated luxury homes, villas, and investment estates presented by Purity Homes.",
+    "Explore curated luxury mansa, villas, and investment estates presented by Mak mansa.",
 };
 
 export const revalidate = 60;

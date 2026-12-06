@@ -56,8 +56,8 @@ export function LinkedListingPanel({
   const handleShare = async () => {
     const shareUrl = window.location.href;
     const shareTitle = activeListing
-      ? `${activeListing.title} — Purity Homes`
-      : `${reel.title} — Purity Homes`;
+      ? `${activeListing.title} — Mak mansa`
+      : `${reel.title} — Mak mansa`;
 
     try {
       if (navigator.share) {
@@ -76,8 +76,8 @@ export function LinkedListingPanel({
     const digits = contact.whatsappNumber.replace(/[^\d]/g, "");
     if (!digits) return null;
     const message = activeListing
-      ? `Hello Purity Homes, I just watched the video tour for "${activeListing.title}" (${activeListing.locationLabel}) and would like to schedule a private viewing.`
-      : `Hello Purity Homes, I just watched your video tour "${reel.title}" and would like more details.`;
+      ? `Hello Mak mansa, I just watched the video tour for "${activeListing.title}" (${activeListing.locationLabel}) and would like to schedule a private viewing.`
+      : `Hello Mak mansa, I just watched your video tour "${reel.title}" and would like more details.`;
     return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
   })();
 

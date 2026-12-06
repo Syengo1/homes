@@ -38,7 +38,7 @@ export const HERO_MEDIA = {
   fallbackPosterUrl:
     "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=85",
   description:
-    "Purity Homes luxury architectural residence framed in minimalist monochrome light",
+    "Mak mansa luxury architectural residence framed in minimalist monochrome light",
 } as const;
 
 /** Routes where editorial smooth-scroll & custom cursor step aside for native precision */

@@ -196,7 +196,7 @@ export function SocialHubClient({ posts, listings }: SocialHubClientProps) {
             Social Media Hub
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Paste any @_purityhomes TikTok, Instagram Reel, or YouTube Shorts
+            Paste any @makmansa TikTok, Instagram Reel, or YouTube Shorts
             link to cache its cover art and link it directly to a residence.
           </p>
         </div>
@@ -237,7 +237,7 @@ export function SocialHubClient({ posts, listings }: SocialHubClientProps) {
               required
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://www.tiktok.com/@_purityhomes/video/..."
+              placeholder="https://www.tiktok.com/@makmansa/video/..."
               className="h-11 rounded-sm"
             />
           </div>

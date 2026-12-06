@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /**
  * Tracks documentElement.clientWidth (excluding scrollbars) in `--ph-page-w`
- * so fluid editorial display type (`PURITY` / `HOMES`, `--ph-p1-size`, and fluid gutters)
+ * so fluid editorial display type (`MAK` / `MANSA`, `--ph-p1-size`, and fluid gutters)
  * scales cleanly without horizontal overflow or layout jitter.
  */
 export function ViewportScaleProvider({

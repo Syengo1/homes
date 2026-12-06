@@ -20,9 +20,9 @@ export async function generateMetadata({
     description:
       listing.headline ||
       listing.description.slice(0, 155) ||
-      `${listing.propertyType} in ${listing.locationLabel} — Purity Homes.`,
+      `${listing.propertyType} in ${listing.locationLabel} — Mak mansa.`,
     openGraph: {
-      title: `${listing.title} | Purity Homes`,
+      title: `${listing.title} | Mak mansa`,
       description: `${listing.propertyType} in ${listing.locationLabel}`,
       images: listing.coverUrl ? [{ url: listing.coverUrl }] : [],
     },

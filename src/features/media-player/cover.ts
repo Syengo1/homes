@@ -56,7 +56,7 @@ export function getReelCoverMeta(reel: ShowroomReel): ReelCoverMeta {
       ? primary.title
       : trimmedTitle || primary?.title || "Residence Walkthrough";
 
-  const eyebrow = primary ? primary.locationLabel : "Purity Homes Cinema";
+  const eyebrow = primary ? primary.locationLabel : "Mak mansa Cinema";
 
   const badge = primary
     ? primary.category === "invest"

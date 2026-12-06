@@ -124,7 +124,7 @@ export function HeroSection({
     <motion.section
       id="top"
       ref={sectionRef}
-      aria-label="Purity Homes Hero"
+      aria-label="Mak mansa Hero"
       className="relative z-[2] h-dvh w-full overflow-hidden bg-media-stage"
       style={{
         scale: heroScale,
@@ -167,7 +167,7 @@ export function HeroSection({
             />
           </div>
 
-          {/* Foreground 3-Stage Preloader -> PURITY / HOMES Corner-Dock Choreography */}
+          {/* Foreground 3-Stage Preloader -> MAK / MANSA Corner-Dock Choreography */}
           <motion.div
             className="ph-hero-overlay absolute inset-0 z-[5] h-full w-full"
             style={{ y: textParallaxY, willChange: "transform" }}

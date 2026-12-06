@@ -29,21 +29,21 @@ function resolveMetadataBase(): URL {
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
   title: {
-    default: "Purity Homes | Luxury Living",
-    template: "%s | Purity Homes",
+    default: "Mak mansa | Luxury Living",
+    template: "%s | Mak mansa",
   },
   description:
-    "Curated luxury residences, high-yield real estate investments, and private video walkthroughs by Purity Homes.",
+    "Curated luxury residences, high-yield real estate investments, and private video walkthroughs by Mak mansa.",
   openGraph: {
     type: "website",
-    siteName: "Purity Homes",
-    title: "Purity Homes | Luxury Living",
+    siteName: "Mak mansa",
+    title: "Mak mansa | Luxury Living",
     description:
       "Curated luxury residences, high-yield real estate investments, and private video walkthroughs.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Purity Homes | Luxury Living",
+    title: "Mak mansa | Luxury Living",
     description:
       "Curated luxury residences, high-yield real estate investments, and private video walkthroughs.",
   },

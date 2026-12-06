@@ -111,14 +111,14 @@ export function HeroWordmarkStage({ isMobile }: HeroWordmarkStageProps) {
             : "justify-between"
         }`}
       >
-        {/* PURITY: Centered -> Left edge -> Top-left corner */}
+        {/* MAK: Centered -> Left edge -> Top-left corner */}
         <motion.div
           layout="position"
           transition={layoutTransition}
           className={stage === 3 ? "ph-word-top-left" : "relative flex-none"}
         >
           <CharacterWord
-            word="PURITY"
+            word="MAK"
             startDelay={timing.firstWordStartDelay}
             charStagger={timing.charStagger}
             duration={timing.charDuration}
@@ -127,7 +127,7 @@ export function HeroWordmarkStage({ isMobile }: HeroWordmarkStageProps) {
           />
         </motion.div>
 
-        {/* HOMES: Centered -> Right edge -> Bottom-right corner */}
+        {/* MANSA: Centered -> Right edge -> Bottom-right corner */}
         <motion.div
           layout="position"
           transition={layoutTransition}
@@ -136,7 +136,7 @@ export function HeroWordmarkStage({ isMobile }: HeroWordmarkStageProps) {
           }
         >
           <CharacterWord
-            word="HOMES"
+            word="MANSA"
             startDelay={timing.secondWordStartDelay}
             charStagger={timing.charStagger}
             duration={timing.charDuration}

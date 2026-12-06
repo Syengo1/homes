@@ -78,7 +78,7 @@ export function ListingDetailView({
     if (!listing.whatsappNumber) return null;
     const digits = listing.whatsappNumber.replace(/[^\d]/g, "");
     if (!digits) return null;
-    const text = `Hello Purity Homes, I am interested in "${listing.title}" (${listing.locationLabel}) and would like to arrange a private viewing.`;
+    const text = `Hello Mak mansa, I am interested in "${listing.title}" (${listing.locationLabel}) and would like to arrange a private viewing.`;
     return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
   })();
 
@@ -430,7 +430,7 @@ export function ListingDetailView({
                   Inquiry Confirmed
                 </p>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Purity Homes has received your private viewing request for{" "}
+                  Mak mansa has received your private viewing request for{" "}
                   {listing.title} and will reach out shortly.
                 </p>
               </div>

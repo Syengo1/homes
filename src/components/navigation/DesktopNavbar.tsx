@@ -90,7 +90,7 @@ export function DesktopNavbar({
         <Link
           href="/"
           tabIndex={showLogo ? 0 : -1}
-          aria-label="Purity Homes — Home"
+          aria-label="Mak mansa — Home"
           className={`inline-flex items-center no-underline transition-colors duration-500 ${inkClass}`}
         >
           <BrandLogo surface={onMedia ? "glass-media" : "glass"} />

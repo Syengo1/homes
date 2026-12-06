@@ -72,7 +72,7 @@ function StandaloneCrestCanvas() {
           />
         </svg>
         <span className="mt-2 font-display text-[9px] tracking-[0.36em] uppercase">
-          Purity Homes
+          Mak mansa
         </span>
       </div>
     </div>

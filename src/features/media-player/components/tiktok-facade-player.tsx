@@ -105,7 +105,7 @@ function ArchitecturalBackdropCrest() {
         }}
       />
 
-      {/* Centered Purity Homes roofline watermark */}
+      {/* Centered Mak mansa roofline watermark */}
       <div className="absolute inset-x-0 top-[24%] flex flex-col items-center justify-center text-media-foreground/20">
         <svg
           width="68"
@@ -139,7 +139,7 @@ function ArchitecturalBackdropCrest() {
           />
         </svg>
         <span className="mt-2 font-display text-[10px] tracking-[0.38em] uppercase">
-          Purity Homes
+          Mak mansa
         </span>
       </div>
     </div>

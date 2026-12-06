@@ -3,7 +3,7 @@
 
 import type { ImageLoaderProps } from "next/image";
 
-export default function purityImageLoader({
+export default function makImageLoader({
   src,
   width,
   quality,

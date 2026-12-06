@@ -28,7 +28,7 @@ export function BrandLogo({
         className
       )}
     >
-      {/* Architectural double-gable roofline & four-pane window mark echoing the Purity Homes crest */}
+      {/* Architectural double-gable roofline & four-pane window mark echoing the Mak mansa crest */}
       <svg
         width={compact ? 24 : 28}
         height={compact ? 20 : 24}
@@ -69,7 +69,7 @@ export function BrandLogo({
             compact ? "text-base" : "text-lg sm:text-xl"
           )}
         >
-          Purity Homes
+          Mak mansa
         </span>
         {!compact && (
           <span className="mt-1 flex items-center gap-1.5 font-sans text-[8px] tracking-[0.3em] uppercase opacity-75">

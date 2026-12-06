@@ -485,7 +485,7 @@ export function SortablePhotoGrid({
                 required
                 value={directUrl}
                 onChange={(e) => setDirectUrl(e.target.value)}
-                placeholder="https://www.tiktok.com/@_purityhomes/video/..."
+                placeholder="https://www.tiktok.com/@makmansa/video/..."
                 className="h-9 rounded-sm bg-background text-xs"
               />
               <Input

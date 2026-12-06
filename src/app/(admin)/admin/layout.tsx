@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: {
     default: "Realtor Studio",
-    template: "%s | Purity Homes Studio",
+    template: "%s | Mak mansa Studio",
   },
   robots: { index: false, follow: false },
 };
@@ -33,7 +33,7 @@ export default async function AdminLayout({
           <div className="flex items-center gap-8">
             <Link href="/admin/listings" className="flex flex-col">
               <span className="font-display text-lg tracking-wide text-foreground">
-                PURITY HOMES
+                MAK MANSA
               </span>
               <span className="text-[9px] tracking-[0.26em] text-muted-foreground uppercase">
                 Studio Console
